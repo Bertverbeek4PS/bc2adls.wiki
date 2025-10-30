@@ -8,11 +8,11 @@ The **bc2adls** tool is used to export incremental data from [Dynamics 365 Busin
 
 
 More details:
-- [Installation and configuration of the connection with Azure Data Lake](/.assets/Setup.md)
-- [Executing the export and pipeline](/.assets/Execution.md)
-- [Creating shared metadata tables](/.assets/SharedMetadataTables.md)
-- [Installation and configuration of the connection with Microsoft Fabric](/.assets/SetupFabric.md)
-- [Frequently asked questions](/.assets/FAQs.md)
+- [Installation and configuration of the connection with Azure Data Lake](https://github.com/Bertverbeek4PS/bc2adls/blob/main/.assets/Setup.md)
+- [Executing the export and pipeline](https://github.com/Bertverbeek4PS/bc2adls/blob/main/.assets/Execution.md)
+- [Creating shared metadata tables](https://github.com/Bertverbeek4PS/bc2adls/blob/main/.assets/SharedMetadataTables.md)
+- [Installation and configuration of the connection with Microsoft Fabric](https://github.com/Bertverbeek4PS/bc2adls/blob/main/.assets/SetupFabric.md)
+- [Frequently asked questions](https://github.com/Bertverbeek4PS/bc2adls/blob/main/.assets/FAQs.md)
 - Webinars
     - [[Jan 2022] Webinar introducing bc2adls](https://www.microsoft.com/en-us/videoplayer/embed/RWSHHG)
 	- [[Apr 2022] Areopa Webinar bc2adls](https://www.youtube.com/watch?v=Fjz9LgviV2Q)
