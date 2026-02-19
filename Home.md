@@ -1,7 +1,5 @@
 ![](https://github.com/Bertverbeek4PS/bc2adls/blob/main/.assets/bc2adls_banner.png)
 
-# !! ALL THE WIKI PAGES ARE UNDER CONSTRUCTION !!
-
 # BC2ADLS - Business Central to Azure Data Lake Storage
 
 Welcome to the **bc2adls** documentation! This tool enables you to export incremental data from [Dynamics 365 Business Central](https://dynamics.microsoft.com/en-us/business-central/overview/) to Microsoft Fabric or Azure Data Lake Storage.
