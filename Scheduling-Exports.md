@@ -175,9 +175,29 @@ Create separate Job Queue Entries for different needs:
 
 ## Multi-Company Scheduling
 
-To export from **multiple companies**, create separate Job Queue Entries for each.
+There are two approaches for scheduling multi-company exports:
 
-### Option 1: Manual Setup
+### Option 1: Multi-Company Export Page (Recommended)
+
+Use the **Export Companies to Azure Data Lake Storage** page for centralized multi-company management. With this approach, you only need to create **one Job Queue entry** that automatically iterates across all selected companies.
+
+1. Search for **Export Companies to Azure Data Lake Storage**
+2. Add all companies you want to export
+3. Click the **Schedule export** action
+4. Configure the schedule (description, start time, recurrence, days)
+5. The single Job Queue entry handles all companies sequentially
+
+**Advantages:**
+- ✅ Only **one Job Queue entry** needed (instead of one per company)
+- ✅ Centralized overview of all companies and their export status
+- ✅ No risk of resource contention — companies are exported sequentially
+- ✅ Job status visible directly on the page per company
+
+📖 **[Read the full Multi-Company Export guide](Multi-Company-Export)** for detailed setup instructions.
+
+### Option 2: Per-Company Job Queue Entries
+
+Alternatively, create separate Job Queue Entries for each company. This gives you independent schedules and parallel execution, but requires more setup.
 
 For each company:
 1. Create a Job Queue Entry (Simple or Advanced method)
@@ -191,23 +211,24 @@ For each company:
 - Company B: Start at :15 (e.g., 1:15, 2:15, 3:15)
 - Company C: Start at :30 (e.g., 1:30, 2:30, 3:30)
 
-### Option 2: Copy and Modify
+### Comparing the Two Approaches
 
-1. Create and configure the first Job Queue Entry
-2. In **Job Queue Entries**, select the entry
-3. Choose **Copy** action
-4. Modify the **Company Name** field
-5. Adjust **Starting Time** if staggering
-6. Set **Status** to **Ready**
-7. Repeat for each company
+| Aspect | Multi-Company Export Page | Per-Company Job Queues |
+|--------|--------------------------|------------------------|
+| **Job Queues needed** | 1 | 1 per company |
+| **Execution** | Sequential (one company at a time) | Parallel (if staggered) |
+| **Setup effort** | Low | Higher |
+| **Independent schedules** | No (same schedule for all) | Yes |
+| **Centralized monitoring** | Yes | No (check each company) |
 
 ### Multi-Company Best Practices
 
-✅ **Stagger schedules** to prevent all companies exporting simultaneously
+✅ **Use the Multi-Company Export page** if you want a simple, centralized setup
+✅ **Use per-company Job Queues** if you need different schedules per company
 ✅ **Monitor capacity** - ensure BC can handle concurrent exports
 ✅ **Same configuration** - ensure all companies have tables enabled
 ✅ **Export schema first** - run initial export for each company manually
-✅ **Different priorities** - schedule critical companies more frequently
+✅ **Different priorities** - schedule critical companies more frequently (per-company approach only)
 
 ---
 

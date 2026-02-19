@@ -108,6 +108,7 @@ Use the native Fabric mirroring capability to replicate Business Central data co
 
 ### Operations
 - **[Execution Guide](Execution-Guide)** - How to run exports and consolidate data
+- **[Multi-Company Export](Multi-Company-Export)** - Export data from multiple companies from a single page
 - **[Scheduling Exports](Scheduling-Exports)** - Configure automated recurring exports
 
 ### Advanced Topics

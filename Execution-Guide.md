@@ -74,14 +74,19 @@ For each table, you can configure:
 
 ### Step 5: Export from Multiple Companies
 
-The export runs only for the **current company**. To export from multiple companies:
+The standard export page runs only for the **current company**. To export from multiple companies:
 
-**Option 1: Manual Export**
+**Option 1: Multi-Company Export Page (Recommended)**
+- Use the **Export Companies to Azure Data Lake Storage** page
+- Add all companies and export them from a single centralized page
+- See [Multi-Company Export](Multi-Company-Export) for details
+
+**Option 2: Manual Export**
 1. Switch company in Business Central
 2. Repeat the export process for each company
 
-**Option 2: Scheduled Export (Recommended)**
-- Set up Job Queue entries for each company
+**Option 3: Scheduled Export**
+- Set up Job Queue entries
 - See [Scheduling Exports](Scheduling-Exports) for details
 
 ### Performance Tips
