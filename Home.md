@@ -4,8 +4,17 @@
 
 Welcome to the **bc2adls** documentation! This tool enables you to export incremental data from [Dynamics 365 Business Central](https://dynamics.microsoft.com/en-us/business-central/overview/) to Microsoft Fabric or Azure Data Lake Storage.
 
-## 📋 Table of Contents
+## � Get it from the Marketplace
 
+The bc2adls extension is available as a **free app** on the Microsoft Marketplace (AppSource). You can install it directly into your Business Central environment:
+
+**[📥 Download bc2adls from Microsoft Marketplace](https://marketplace.microsoft.com/nl-nl/product/PUBID.bc2adls01%7CAID.bc2adls%7CPAPPID.7a4530b3-2449-40ad-9779-97f4663ce51f?tab=Overview)**
+
+> Alternatively, the extension is also available as a PTE (Per-Tenant Extension) from the [GitHub Releases](https://github.com/Bertverbeek4PS/bc2adls/releases) page. See **[PTE App vs AppSource App](PTE-vs-AppSource)** for a detailed comparison of the differences between the two versions (mainly object number changes).
+
+## �📋 Table of Contents
+
+- [Get it from the Marketplace](#-get-it-from-the-marketplace)
 - [Introduction](#introduction)
 - [Export Options](#export-options)
 - [Getting Started](#getting-started)
@@ -115,6 +124,7 @@ Use the native Fabric mirroring capability to replicate Business Central data co
 - **[Performance Optimization](Performance-Optimization)** - Tips for large data volumes
 
 ### Reference
+- **[PTE App vs AppSource App](PTE-vs-AppSource)** - Differences between the PTE and Marketplace versions (object number mapping)
 - **[FAQs](FAQs)** - Frequently asked questions and troubleshooting
 - **[Changelog](Changelog)** - Release notes and version history
 - **[Permission Sets](Permission-Sets)** - Understanding BC permissions for bc2adls
