@@ -494,6 +494,14 @@ When table schema changes (add/remove fields):
 - Service principal authentication still required
 - Consider VPN or ExpressRoute for security
 
+> ⚠️ **On-Premises: DisableWriteInsideTryFunctions**
+>
+> On BC On-Premises, the server configuration setting **`DisableWriteInsideTryFunctions`** is set to **`True`** by default. This blocks database writes (including IsolatedStorage) inside `TryFunction` procedures, which can cause token cache errors during export.
+>
+> **If you encounter issues with the token cache, set `DisableWriteInsideTryFunctions` to `False`** in your BC server configuration.
+>
+> This is a platform difference between BC On-Premises and SaaS — in BC SaaS this restriction is not enabled. See [Microsoft documentation on TryFunction behavior](https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-handling-errors-using-try-methods) for details.
+
 ### How do I implement row-level security?
 
 Row-level security is implemented in the **consumption layer**, not in bc2adls:

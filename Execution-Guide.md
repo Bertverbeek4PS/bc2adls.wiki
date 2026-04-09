@@ -449,6 +449,12 @@ Each export creates files in the `deltas` folder:
 
 #### Export Issues
 
+**Issue**: Token cache errors on BC On-Premises
+- ⚠️ The BC server setting **`DisableWriteInsideTryFunctions`** defaults to `True` on On-Premises, blocking database writes (including IsolatedStorage) inside `TryFunction` procedures
+- ✅ Set `DisableWriteInsideTryFunctions` to `False` in your BC server configuration
+- ℹ️ This is a platform difference from BC SaaS, where this restriction is not enabled
+- 📖 See [Microsoft documentation on TryFunction behavior](https://learn.microsoft.com/en-us/dynamics365/business-central/dev-itpro/developer/devenv-handling-errors-using-try-methods)
+
 **Issue**: Export timing out
 - ✅ Enable **Skip row version sorting** for large tables
 - ✅ Reduce number of fields exported
