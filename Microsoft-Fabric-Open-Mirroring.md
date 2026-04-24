@@ -44,6 +44,14 @@ Open Mirroring mode in bc2adls is a simplified approach where:
 4. **Fabric automatically detects and processes** delta files using CDC
 5. Consolidated data available for analytics and Power BI immediately
 
+### Architecture
+
+![bc2adls Open Mirroring architecture](bc2adls-architecture.svg)
+
+### Security
+
+![bc2adls Open Mirroring security](bc2adls-security.svg)
+
 ## Key Features
 
 ### Advantages of Open Mirroring Mode

@@ -1,0 +1,328 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 1700 1020"
+     role="img"
+     aria-labelledby="title desc"
+     font-family="'IBM Plex Sans', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+
+  <title id="title">bc2adls to Fabric Open Mirroring — Security Model</title>
+  <desc id="desc">Security controls and trust chain for the bc2adls integration: secret protection in BC Isolated Storage, OAuth2 authentication at Entra ID, authorization at the Fabric tenant and workspace level, and data protection in OneLake.</desc>
+
+  <defs>
+    <marker id="arrTrust" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+      <path d="M0,0 L12,6 L0,12 z" fill="#b45309"/>
+    </marker>
+    <marker id="arrFlow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0,0 L12,6 L0,12 z" fill="#102a43"/>
+    </marker>
+    <symbol id="lock" viewBox="0 0 20 20">
+      <rect x="3" y="9" width="14" height="9" rx="1.2" fill="#b45309"/>
+      <path d="M6 9 V6.2 a4 4 0 0 1 8 0 V9" stroke="#b45309" stroke-width="1.6" fill="none"/>
+      <circle cx="10" cy="13" r="1.2" fill="#fdf3d4"/>
+      <rect x="9.4" y="13.6" width="1.2" height="2.4" fill="#fdf3d4"/>
+    </symbol>
+    <style><![CDATA[
+      .mono { font-family: 'IBM Plex Mono', 'Cascadia Code', Consolas, 'Courier New', monospace; }
+      .title { font-family: 'Fraunces', 'Georgia', 'Times New Roman', serif; font-weight: 500; }
+    ]]></style>
+  </defs>
+
+  <!-- background -->
+  <rect x="0" y="0" width="1700" height="1020" fill="#ffffff"/>
+
+  <!-- ============ TITLE ============ -->
+  <text x="40" y="52" font-size="13" class="mono" letter-spacing="2.2" fill="#6b7280">SECURITY REFERENCE · V1</text>
+  <text x="40" y="88" font-size="28" class="title" fill="#111418">bc2adls &#8594; Fabric Open Mirroring <tspan fill="#b45309" font-style="italic">&#8212; security model</tspan></text>
+  <line x1="40" y1="100" x2="1660" y2="100" stroke="#111418" stroke-opacity="0.18"/>
+
+  <!-- ================= ZONES ================= -->
+  <g>
+    <rect x="30" y="120" width="470" height="530" rx="6" fill="#eaf0dc" stroke="#5a7d3d" stroke-width="1.4"/>
+    <rect x="30" y="120" width="470" height="34" rx="6" fill="#5a7d3d"/>
+    <text x="46" y="142" fill="#ffffff" font-size="14" font-weight="600" letter-spacing="0.5">ZONE 1 · BUSINESS CENTRAL (CUSTOMER TENANT)</text>
+    <text x="46" y="172" fill="#3d5626" font-size="11" class="mono" letter-spacing="0.8">CREDENTIAL AT REST</text>
+  </g>
+
+  <g>
+    <rect x="540" y="120" width="620" height="530" rx="6" fill="#ece4f6" stroke="#5b3b8c" stroke-width="1.4"/>
+    <rect x="540" y="120" width="620" height="34" rx="6" fill="#5b3b8c"/>
+    <text x="556" y="142" fill="#ffffff" font-size="14" font-weight="600" letter-spacing="0.5">ZONE 2 · MICROSOFT ENTRA ID</text>
+    <text x="556" y="172" fill="#3d255e" font-size="11" class="mono" letter-spacing="0.8">AUTHENTICATION</text>
+  </g>
+
+  <g>
+    <rect x="1200" y="120" width="470" height="530" rx="6" fill="#d9ebed" stroke="#0a6070" stroke-width="1.4"/>
+    <rect x="1200" y="120" width="470" height="34" rx="6" fill="#0a6070"/>
+    <text x="1216" y="142" fill="#ffffff" font-size="14" font-weight="600" letter-spacing="0.5">ZONE 3 · MICROSOFT FABRIC</text>
+    <text x="1216" y="172" fill="#084652" font-size="11" class="mono" letter-spacing="0.8">AUTHORIZATION + DATA AT REST</text>
+  </g>
+
+  <!-- ============ ZONE 1: BC — CREDENTIAL AT REST ============ -->
+  <g>
+    <rect x="56" y="196" width="420" height="232" rx="4" fill="#fffdf3" stroke="#b45309" stroke-width="1.4"/>
+    <rect x="56" y="196" width="420" height="26" rx="4" fill="#fdf3d4"/>
+    <text x="70" y="214" font-size="12" font-weight="600" fill="#6b3b05" letter-spacing="0.4">ISOLATED STORAGE · CREDENTIAL VAULT</text>
+    <use href="#lock" x="446" y="198" width="18" height="18"/>
+
+    <rect x="72" y="234" width="388" height="62" rx="3" fill="#ffffff" stroke="#d8c07a"/>
+    <text x="84" y="252" font-size="11" class="mono" fill="#111418">clientId       &#8594; &lt;GUID&gt;</text>
+    <text x="84" y="269" font-size="11" class="mono" fill="#111418">clientSecret   &#8594; &lt;encrypted blob&gt;   <tspan fill="#6b3b05">— or —</tspan></text>
+    <text x="84" y="286" font-size="11" class="mono" fill="#111418">certThumbprint &#8594; &lt;thumbprint + key&gt;  <tspan fill="#6b3b05">(preferred)</tspan></text>
+
+    <text x="72" y="314" font-size="11.5" font-weight="600" fill="#6b3b05">Five layers of protection (apply to both credential types)</text>
+
+    <g font-size="11" fill="#3a3f47">
+      <text x="72" y="334">&#9679; <tspan font-weight="600">Encrypted at rest</tspan> &#8212; always on in BC SaaS (tenant-scoped key); never stored in plain text.</text>
+      <text x="72" y="352">&#9679; <tspan class="mono">DataScope = Module</tspan> &#8212; only the bc2adls app itself can read the value.</text>
+      <text x="72" y="370">&#9679; <tspan class="mono">[NonDebuggable]</tspan> &#8212; the Get/Set procedures are invisible to the AL debugger.</text>
+      <text x="72" y="388">&#9679; <tspan class="mono">SecretText</tspan> type (BC v24+) &#8212; value cannot be assigned to a plain Text or logged.</text>
+      <text x="72" y="406">&#9679; No web-service wrapper should expose the value &#8212; never returned over APIs.</text>
+    </g>
+  </g>
+
+  <!-- IN-CODE HANDLING -->
+  <g>
+    <rect x="56" y="432" width="420" height="200" rx="4" fill="#ffffff" stroke="#5a7d3d" stroke-width="1"/>
+    <rect x="56" y="432" width="420" height="26" rx="4" fill="#dbe6c0"/>
+    <text x="70" y="450" font-size="12" font-weight="600" fill="#3d5626" letter-spacing="0.4">IN-CODE CREDENTIAL HANDLING (AL)</text>
+
+    <g font-size="11" fill="#3a3f47">
+      <text x="72" y="476">&#9679; Secret read into a <tspan class="mono">SecretText</tspan> variable only &#8212; never into Text.</text>
+      <text x="72" y="494">&#9679; Certificate path: private key + thumbprint signs a <tspan font-style="italic">client assertion</tspan> JWT.</text>
+      <text x="72" y="512">&#9679; Passed directly to <tspan class="mono">HttpClient</tspan> / <tspan class="mono">HttpContent</tspan>, which accept <tspan class="mono">SecretText</tspan> natively.</text>
+      <text x="72" y="530">&#9679; <tspan class="mono">Unwrap</tspan> is blocked for <tspan class="mono">target = cloud</tspan> extensions &#8212; value cannot be exfiltrated to string.</text>
+      <text x="72" y="548">&#9679; No logging of credential or token &#8212; telemetry sees URL + status only.</text>
+
+      <text x="72" y="580" font-weight="600" fill="#6b3b05">Responsibility: bc2adls developer / customer admin</text>
+      <text x="72" y="596">Rotate Client Secret on a schedule (90-day cadence recommended).</text>
+      <text x="72" y="612">Or &#8212; preferred &#8212; use certificate-based auth, avoiding any secret at rest.</text>
+    </g>
+  </g>
+
+  <!-- ============ ZONE 2: ENTRA — AUTHENTICATION ============ -->
+  <g>
+    <rect x="566" y="196" width="570" height="200" rx="4" fill="#ffffff" stroke="#5b3b8c" stroke-width="1"/>
+    <rect x="566" y="196" width="570" height="26" rx="4" fill="#ddd0ee"/>
+    <text x="580" y="214" font-size="12" font-weight="600" fill="#3d255e" letter-spacing="0.4">APP REGISTRATION · SERVICE PRINCIPAL IDENTITY</text>
+    <use href="#lock" x="1106" y="198" width="18" height="18"/>
+
+    <g font-size="11" fill="#3a3f47">
+      <text x="582" y="242">&#9679; <tspan font-weight="600">Dedicated SP</tspan> for bc2adls &#8212; single-purpose, non-human identity.</text>
+      <text x="582" y="260">&#9679; <tspan font-weight="600">Authentication factor:</tspan> Client Secret <tspan fill="#6b3b05">&#8212; or &#8212;</tspan> X.509 certificate <tspan fill="#6b7280">(preferred; no secret at rest).</tspan></text>
+      <text x="582" y="278">&#9679; API permission: <tspan class="mono">Azure Storage / user_impersonation</tspan> only &#8212; no Graph, no extra scopes.</text>
+      <text x="582" y="296">&#9679; Token scope limited to <tspan class="mono">https://storage.azure.com/.default</tspan> &#8212; cannot call other APIs.</text>
+      <text x="582" y="314">&#9679; Conditional Access policies can require specific IP / device / MFA (for admins).</text>
+      <text x="582" y="332">&#9679; Sign-in logs visible in Entra ID &#8212; every token request is auditable.</text>
+      <text x="582" y="350">&#9679; Credential expiry enforced by Entra &#8212; expired secret / cert breaks the integration (by design).</text>
+      <text x="582" y="374" font-weight="600" fill="#6b3b05">Responsibility: Entra admin</text>
+    </g>
+  </g>
+
+  <!-- TOKEN LIFECYCLE -->
+  <g>
+    <rect x="566" y="412" width="570" height="220" rx="4" fill="#ffffff" stroke="#5b3b8c" stroke-width="1"/>
+    <rect x="566" y="412" width="570" height="26" rx="4" fill="#ddd0ee"/>
+    <text x="580" y="430" font-size="12" font-weight="600" fill="#3d255e" letter-spacing="0.4">TOKEN LIFECYCLE · BEARER JWT</text>
+
+    <g font-size="11" fill="#3a3f47">
+      <text x="582" y="458">&#9679; <tspan font-weight="600">Short-lived</tspan> &#8212; <tspan font-style="italic">Entra default lifetime &#8776; 1 hour</tspan> (configurable per tenant via Token Lifetime Policy).</text>
+      <text x="582" y="476">&#9679; <tspan font-weight="600">Audience-bound</tspan> to <tspan class="mono">storage.azure.com</tspan> &#8212; useless for any other Microsoft API.</text>
+      <text x="582" y="494">&#9679; <tspan font-weight="600">Signed by Entra</tspan> (RS256) &#8212; OneLake verifies the signature before accepting writes.</text>
+      <text x="582" y="512">&#9679; Contains claims: <tspan class="mono">appid · tid · aud · exp</tspan> &#8212; OneLake checks <tspan class="mono">appid</tspan> against workspace RBAC.</text>
+      <text x="582" y="530">&#9679; Never written to disk, never logged &#8212; exists only in <tspan class="mono">HttpClient</tspan> memory.</text>
+      <text x="582" y="548">&#9679; Cannot be replayed on a different Fabric workspace (authorization is per-workspace).</text>
+      <text x="582" y="566">&#9679; Revocation: rotate credential (secret / cert) OR remove the SP from the workspace &#8594; dies within minutes.</text>
+
+      <text x="582" y="598" font-weight="600" fill="#6b3b05">Transport: TLS 1.2+ end-to-end</text>
+      <text x="582" y="614">BC &#8594; login.microsoftonline.com &#183; BC &#8594; onelake.dfs.fabric.microsoft.com</text>
+    </g>
+  </g>
+
+  <!-- ============ ZONE 3: FABRIC — AUTHORIZATION ============ -->
+  <g>
+    <rect x="1222" y="196" width="420" height="116" rx="4" fill="#fffdf3" stroke="#b45309" stroke-width="1.4"/>
+    <rect x="1222" y="196" width="420" height="26" rx="4" fill="#fdf3d4"/>
+    <text x="1236" y="214" font-size="12" font-weight="600" fill="#6b3b05" letter-spacing="0.4">TENANT-LEVEL GATE (FABRIC ADMIN)</text>
+    <use href="#lock" x="1614" y="198" width="18" height="18"/>
+
+    <g font-size="11" fill="#3a3f47">
+      <text x="1236" y="242">Setting: &#8220;Service principals can use Fabric APIs&#8221; &#10003;</text>
+      <text x="1236" y="260">Scope to a security group containing the bc2adls SP only.</text>
+      <text x="1236" y="278">Without this: all SP API calls are rejected at the tenant level.</text>
+      <text x="1236" y="296" font-weight="600" fill="#6b3b05">Responsibility: Fabric tenant admin</text>
+    </g>
+  </g>
+
+  <g>
+    <rect x="1222" y="328" width="420" height="130" rx="4" fill="#fffdf3" stroke="#b45309" stroke-width="1.4"/>
+    <rect x="1222" y="328" width="420" height="26" rx="4" fill="#fdf3d4"/>
+    <text x="1236" y="346" font-size="12" font-weight="600" fill="#6b3b05" letter-spacing="0.4">WORKSPACE-LEVEL GATE (MANAGE ACCESS)</text>
+    <use href="#lock" x="1614" y="330" width="18" height="18"/>
+
+    <g font-size="11" fill="#3a3f47">
+      <text x="1236" y="374">SP role = <tspan font-weight="600">Contributor</tspan> &#8212; the minimum role that can write to OneLake.</text>
+      <text x="1236" y="392">Viewer cannot write &#183; Admin/Member grant more rights than needed.</text>
+      <text x="1236" y="410">OneLake validates the token <tspan font-weight="600">and</tspan> the SP's workspace role on every request.</text>
+      <text x="1236" y="428">Scoped per workspace &#8212; SP cannot write to other workspaces.</text>
+      <text x="1236" y="446" font-weight="600" fill="#6b3b05">Responsibility: workspace owner</text>
+    </g>
+  </g>
+
+  <!-- DATA AT REST -->
+  <g>
+    <rect x="1222" y="474" width="420" height="170" rx="4" fill="#ffffff" stroke="#0a6070" stroke-width="1"/>
+    <rect x="1222" y="474" width="420" height="26" rx="4" fill="#b9dce0"/>
+    <text x="1236" y="492" font-size="12" font-weight="600" fill="#084652" letter-spacing="0.4">DATA AT REST &amp; READ-SIDE SECURITY</text>
+
+    <g font-size="11" fill="#3a3f47">
+      <text x="1236" y="518">&#9679; Landing zone files &amp; Delta tables: <tspan font-weight="600">MS-managed encryption</tspan>.</text>
+      <text x="1236" y="536">&#9679; Customer-managed keys (CMK) are an option for regulated workloads.</text>
+      <text x="1236" y="554">&#9679; Files in the landing zone are <tspan font-weight="600">ephemeral</tspan> &#8212; deleted after mirroring (last file kept).</text>
+      <text x="1236" y="572">&#9679; SP is <tspan font-weight="600">not</tspan> used on the read side &#8212; each consumer uses its own Entra identity.</text>
+      <text x="1236" y="590">&#9679; SQL analytics endpoint enforces <tspan font-weight="600">RLS / OLS</tspan> per user.</text>
+      <text x="1236" y="608">&#9679; Purview audit logs capture workspace identity events.</text>
+      <text x="1236" y="632" font-weight="600" fill="#084652">Tenant + workspace + data — three layers of authorization on every write.</text>
+    </g>
+  </g>
+
+  <!-- ============ TRUST CHAIN ARROWS ============ -->
+  <!-- Between zones — shown as the chain of authority -->
+
+  <!-- 1. Admin registers SP (external gesture — shown as inward arrow into App Reg) -->
+  <g transform="translate(754 180)">
+    <circle r="14" fill="#b45309"/>
+    <text text-anchor="middle" dy="4" font-size="13" font-weight="700" fill="#ffffff">1</text>
+  </g>
+  <text x="586" y="184" font-size="10.5" class="mono" fill="#6b3b05">admin creates App Registration &#8594;</text>
+
+  <!-- 2. Secret planted in BC Isolated Storage (from Entra to BC, dashed, setup) -->
+  <path d="M 566 218 C 516 218, 500 200, 478 202"
+        fill="none" stroke="#b45309" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#arrTrust)"/>
+  <g transform="translate(522 195)">
+    <circle r="14" fill="#b45309"/>
+    <text text-anchor="middle" dy="4" font-size="13" font-weight="700" fill="#ffffff">2</text>
+  </g>
+  <text x="496" y="184" font-size="10.5" class="mono" fill="#6b3b05">ClientID + Secret / Cert</text>
+  <text x="496" y="228" font-size="10.5" class="mono" fill="#6b3b05">&#8594; stored encrypted</text>
+
+  <!-- 3. Admin grants SP Contributor on Fabric (from Entra to Fabric, dashed, setup) -->
+  <path d="M 1136 218 C 1180 218, 1200 218, 1222 218"
+        fill="none" stroke="#b45309" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#arrTrust)"/>
+  <g transform="translate(1180 208)">
+    <circle r="14" fill="#b45309"/>
+    <text text-anchor="middle" dy="4" font-size="13" font-weight="700" fill="#ffffff">3</text>
+  </g>
+  <text x="1146" y="200" font-size="10.5" class="mono" fill="#6b3b05">grant SP Contributor</text>
+
+  <!-- 4. At runtime: BC presents secret to Entra -->
+  <path d="M 476 524 C 520 524, 540 500, 566 500"
+        fill="none" stroke="#102a43" stroke-width="1.8" marker-end="url(#arrFlow)"/>
+  <g transform="translate(522 500)">
+    <circle r="14" fill="#102a43"/>
+    <text text-anchor="middle" dy="4" font-size="13" font-weight="700" fill="#ffffff">4</text>
+  </g>
+  <text x="478" y="488" font-size="10.5" class="mono" fill="#102a43">present credential &#8594; auth</text>
+
+  <!-- 5. Entra issues Bearer JWT -->
+  <path d="M 566 520 C 540 544, 520 544, 476 544"
+        fill="none" stroke="#102a43" stroke-width="1.8" stroke-dasharray="2 2" marker-end="url(#arrFlow)"/>
+  <g transform="translate(522 540)">
+    <circle r="14" fill="#102a43"/>
+    <text text-anchor="middle" dy="4" font-size="13" font-weight="700" fill="#ffffff">5</text>
+  </g>
+
+  <!-- Note: the write path itself (bearer token + workspace-role check by OneLake)
+       is described in the DATA AT REST & READ-SIDE SECURITY box and in the
+       AUTHORIZATION column of the defense-in-depth matrix below. Not redrawn
+       here so the token-lifecycle box stays legible. -->
+
+  <!-- ============ DEFENSE IN DEPTH MATRIX ============ -->
+  <g transform="translate(30 680)">
+    <text x="0" y="0" class="mono" font-size="11" letter-spacing="2.4" fill="#6b7280">DEFENSE IN DEPTH &#8212; CONTROLS BY CATEGORY</text>
+    <line x1="0" y1="14" x2="1640" y2="14" stroke="#111418" stroke-opacity="0.18"/>
+
+    <!-- Columns -->
+    <g transform="translate(0 34)">
+      <rect x="0" y="0" width="395" height="280" fill="#fdf3d4" stroke="#b45309" stroke-width="1" rx="3"/>
+      <text x="18" y="26" font-size="12" font-weight="600" fill="#6b3b05" letter-spacing="0.4">CREDENTIAL</text>
+      <g font-size="11" fill="#3a3f47">
+        <text x="18" y="52">&#9679; Client Secret <tspan fill="#6b3b05">— or —</tspan> Certificate</text>
+        <text x="32" y="68">in Isolated Storage (Module scope,</text>
+        <text x="32" y="84">always encrypted in BC SaaS)</text>
+        <text x="18" y="104">&#9679; [NonDebuggable] procedures</text>
+        <text x="18" y="124">&#9679; SecretText data type (v24+)</text>
+        <text x="18" y="144">&#9679; Certificate path preferred &#8212;</text>
+        <text x="32" y="160">no secret value at rest</text>
+        <text x="18" y="180">&#9679; Never logged, never persisted</text>
+        <text x="32" y="196">outside Isolated Storage</text>
+
+        <text x="18" y="226" font-weight="600" fill="#6b3b05">Compromise &#8594; rotate in Entra,</text>
+        <text x="18" y="242" font-weight="600" fill="#6b3b05">re-paste in BC Setup page.</text>
+      </g>
+    </g>
+
+    <g transform="translate(415 34)">
+      <rect x="0" y="0" width="395" height="280" fill="#ece4f6" stroke="#5b3b8c" stroke-width="1" rx="3"/>
+      <text x="18" y="26" font-size="12" font-weight="600" fill="#3d255e" letter-spacing="0.4">IDENTITY &amp; AUTHENTICATION</text>
+      <g font-size="11" fill="#3a3f47">
+        <text x="18" y="52">&#9679; Dedicated, single-purpose SP</text>
+        <text x="18" y="72">&#9679; OAuth 2.0 client_credentials</text>
+        <text x="18" y="92">&#9679; Scope: storage.azure.com/.default</text>
+        <text x="18" y="112">&#9679; Bearer JWT &#8776; 1 h (Entra default,</text>
+        <text x="32" y="128">configurable per tenant)</text>
+        <text x="18" y="148">&#9679; Signed by Entra; signature</text>
+        <text x="32" y="164">verified by OneLake per request</text>
+        <text x="18" y="184">&#9679; Token lives only in HttpClient</text>
+        <text x="32" y="200">memory &#8212; never persisted</text>
+
+        <text x="18" y="230" font-weight="600" fill="#3d255e">Entra sign-in logs capture every</text>
+        <text x="18" y="246" font-weight="600" fill="#3d255e">token request &#8212; auditable.</text>
+      </g>
+    </g>
+
+    <g transform="translate(830 34)">
+      <rect x="0" y="0" width="395" height="280" fill="#d9ebed" stroke="#0a6070" stroke-width="1" rx="3"/>
+      <text x="18" y="26" font-size="12" font-weight="600" fill="#084652" letter-spacing="0.4">AUTHORIZATION</text>
+      <g font-size="11" fill="#3a3f47">
+        <text x="18" y="52">&#9679; Tenant gate: &#8220;SP can use</text>
+        <text x="32" y="68">Fabric APIs&#8221; (security group)</text>
+        <text x="18" y="88">&#9679; Workspace role: Contributor min</text>
+        <text x="32" y="104">&#8212; Viewer cannot write</text>
+        <text x="18" y="124">&#9679; Per-workspace scope &#8212; SP</text>
+        <text x="32" y="140">cannot touch other workspaces</text>
+        <text x="18" y="160">&#9679; OneLake checks BOTH token</text>
+        <text x="32" y="176">signature AND role on every write</text>
+        <text x="18" y="196">&#9679; Read-side: end-user identity,</text>
+        <text x="32" y="212">NOT the SP (RLS / OLS apply)</text>
+
+        <text x="18" y="248" font-weight="600" fill="#084652">Remove SP from workspace</text>
+        <text x="18" y="264" font-weight="600" fill="#084652">&#8594; integration stops within minutes.</text>
+      </g>
+    </g>
+
+    <g transform="translate(1245 34)">
+      <rect x="0" y="0" width="395" height="280" fill="#f5f2ec" stroke="#6b7280" stroke-width="1" rx="3"/>
+      <text x="18" y="26" font-size="12" font-weight="600" fill="#111418" letter-spacing="0.4">TRANSPORT &amp; DATA AT REST</text>
+      <g font-size="11" fill="#3a3f47">
+        <text x="18" y="52">&#9679; TLS 1.2+ on every hop</text>
+        <text x="32" y="68">login.microsoftonline.com</text>
+        <text x="32" y="84">onelake.dfs.fabric.microsoft.com</text>
+        <text x="18" y="104">&#9679; OneLake files encrypted at rest</text>
+        <text x="32" y="120">(MS-managed keys, CMK optional)</text>
+        <text x="18" y="140">&#9679; Delta tables inherit encryption</text>
+        <text x="18" y="160">&#9679; Landing-zone files are ephemeral</text>
+        <text x="32" y="176">(mirrored &amp; removed)</text>
+        <text x="18" y="196">&#9679; Purview audit capture of</text>
+        <text x="32" y="212">workspace identity events</text>
+
+        <text x="18" y="248" font-weight="600" fill="#111418">BC, Entra, Fabric all run in</text>
+        <text x="18" y="264" font-weight="600" fill="#111418">the same trust boundary (tenant).</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- footer -->
+  <text x="40" y="1008" class="mono" font-size="10" fill="#9aa3ad">bc2adls · github.com/Bertverbeek4PS/bc2adls</text>
+  <text x="1660" y="1008" text-anchor="end" class="mono" font-size="10" fill="#9aa3ad">Isolated Storage · SecretText · OneLake RBAC · OAuth 2.0 client_credentials</text>
+
+</svg>
