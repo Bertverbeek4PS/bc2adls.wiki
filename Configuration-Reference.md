@@ -456,7 +456,7 @@ Controls whether deleted records are tracked and exported.
 - Deletions not tracked
 - Only creates and updates are exported
 
-**Note:** Requires "ADLSE - Track Delete" permission set for users deleting records.
+**Note:** Requires "ADLSE - Track Delete" permission set for users deleting records in older bc2adls versions. If you are using the appsource this is not required anymore. But also the newer version of the PTE.
 
 ### Delivered DateTime
 
