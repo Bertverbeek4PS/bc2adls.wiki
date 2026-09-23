@@ -77,6 +77,7 @@ Open Mirroring mode in bc2adls is a simplified approach where:
 Before using Open Mirroring mode, ensure you have:
 
 - ✅ **Microsoft Fabric** capacity with Lakehouse capability
+- ✅ **Microsoft Fabric Open Mirroring** Open mirroring database
 - ✅ **Dynamics 365 Business Central** (Online or On-Premises)
 - ✅ **Azure Active Directory** with App Registration permissions
 - ✅ **Fabric workspace** with Admin or Member role
@@ -106,13 +107,11 @@ The setup is **nearly identical** to the [Microsoft Fabric Setup](Microsoft-Fabr
 
 ### Quick Setup Steps
 
-1. **[Follow Steps 1-6 from Fabric Setup Guide](Microsoft-Fabric-Setup)** (Service Principal, Lakehouse, Extension installation)
+1. **[Follow Steps 1-6 from Fabric Setup Guide](Microsoft-Fabric-Setup)** (Service Principal, Open Mirroring database, Extension installation)
 
 2. **In Business Central Setup Page** (Step 7), configure:
    - **Storage Type**: Select **"Open Mirroring"** (not "Microsoft Fabric")
-   - **Workspace**: Your Fabric workspace name or GUID
-   - **Lakehouse**: Your lakehouse name or GUID
-   - **Landing Zone**: Fabric landing zone path (if required)
+   - **Landing Zone**: Fabric landing zone path
    - **Tenant ID, Client ID, Client Secret**: From your App Registration
    - All other settings (Max Payload Size, etc.) work the same
 
