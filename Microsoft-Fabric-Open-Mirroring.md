@@ -15,15 +15,15 @@ This guide explains the third export option for Business Central data: using the
 
 ## Overview
 
-**Open Mirroring mode** uses the same bc2adls Business Central extension to export data to Microsoft Fabric Lakehouse, but **Fabric automatically handles the CDC processing** instead of requiring you to run notebook scripts manually.
+**Open Mirroring mode** uses the bc2adls Business Central extension to export data to the landing zone of a Microsoft Fabric **Mirrored Database (Open Mirroring)** item. Fabric then handles the CDC processing automatically instead of requiring notebook scripts.
 
 ## What is Open Mirroring Mode?
 
 Open Mirroring mode in bc2adls is a simplified approach where:
-- **Business Central extension (bc2adls)** exports incremental data changes to Fabric Lakehouse (deltas folder)
+- **Business Central extension (bc2adls)** exports incremental data changes to the landing zone of a Fabric Mirrored Database
 - **Microsoft Fabric automatically processes** these delta files using its native CDC capabilities
 - **No manual notebook execution required** - Fabric handles consolidation automatically
-- **Same granular control** as the notebook option (field-level selection, custom logic)
+- **Same granular export selection** as the notebook option (table-level and field-level selection)
 - **Automated data refresh** without running Python notebooks
 
 **How it differs from Fabric Notebooks option:**
@@ -31,18 +31,19 @@ Open Mirroring mode in bc2adls is a simplified approach where:
 | Aspect | **Fabric Notebooks** | **Open Mirroring Mode** |
 |--------|---------------------|------------------------|
 | BC Extension | ✅ Required | ✅ Required |
-| Export to Lakehouse | ✅ Yes | ✅ Yes |
+| Fabric destination | Lakehouse | Mirrored Database landing zone |
 | Delta Files | ✅ Created | ✅ Created |
 | Consolidation | 📓 Manual notebook execution | ⚡ Automatic by Fabric |
 | Field Selection | ✅ Granular | ✅ Granular |
 | Maintenance | Run notebooks on schedule | **Minimal - automatic** |
 
 **How it works:**
-1. Install and configure bc2adls extension in Business Central
-2. Set **Storage Type** to **"Open Mirroring"** in BC setup
-3. BC exports incremental changes to Fabric Lakehouse (deltas folder)
-4. **Fabric automatically detects and processes** delta files using CDC
-5. Consolidated data available for analytics and Power BI immediately
+1. Create a **Mirrored Database (Open Mirroring)** item in a Fabric workspace
+2. Copy its landing zone URL from **Replication Status**
+3. Install and configure the bc2adls extension in Business Central
+4. Set **Storage Type** to **"Open Mirroring"** and enter the landing zone URL
+5. BC exports incremental changes to the landing zone
+6. **Fabric automatically detects and processes** the changes using CDC
 
 ### Architecture
 
@@ -67,7 +68,8 @@ Open Mirroring mode in bc2adls is a simplified approach where:
 
 ### What You Get
 
-- **Same setup as Fabric Notebooks option** (Service Principal, Lakehouse, BC extension)
+- **Same bc2adls configuration capabilities** as the Fabric Notebooks option
+- **A Mirrored Database landing zone** instead of a Lakehouse and notebooks
 - **Same export capabilities** (tables, fields, scheduling)
 - **Automatic data processing** instead of manual notebook runs
 - **Reduced operational overhead** for data teams
@@ -76,8 +78,8 @@ Open Mirroring mode in bc2adls is a simplified approach where:
 
 Before using Open Mirroring mode, ensure you have:
 
-- ✅ **Microsoft Fabric** capacity with Lakehouse capability
-- ✅ **Microsoft Fabric Open Mirroring** Open mirroring database
+- ✅ **Microsoft Fabric** capacity that supports Open Mirroring
+- ✅ **Mirrored Database (Open Mirroring)** item in a Fabric workspace
 - ✅ **Dynamics 365 Business Central** (Online or On-Premises)
 - ✅ **Azure Active Directory** with App Registration permissions
 - ✅ **Fabric workspace** with Admin or Member role
@@ -103,25 +105,35 @@ Before using Open Mirroring mode, ensure you have:
 
 ## Setup Overview
 
-The setup is **nearly identical** to the [Microsoft Fabric Setup](Microsoft-Fabric-Setup) guide, with one key difference in the Business Central configuration.
+The authentication, workspace access, and extension installation steps are shared with the [Microsoft Fabric Setup](Microsoft-Fabric-Setup) guide. The Fabric destination is different: Open Mirroring uses a **Mirrored Database landing zone**, not a Lakehouse or Fabric notebooks.
 
 ### Quick Setup Steps
 
-1. **[Follow Steps 1-6 from Fabric Setup Guide](Microsoft-Fabric-Setup)** (Service Principal, Open Mirroring database, Extension installation)
+1. Follow **Steps 1, 2, 5, and 6** from the [Microsoft Fabric Setup Guide](Microsoft-Fabric-Setup):
+   - Create the service principal
+   - Add its API permissions
+   - Add it to the Fabric workspace
+   - Install the Business Central extension
 
-2. **In Business Central Setup Page** (Step 7), configure:
+   **Skip Step 3 (Create a Fabric Lakehouse) and Step 4 (Import Fabric Notebooks). Both apply only to the Fabric Notebooks option.**
+
+2. In the Fabric workspace, create a **Mirrored Database (Open Mirroring)** item.
+
+3. Open the mirrored database's **Replication Status** page and copy its **landing zone URL**.
+
+4. **In the Business Central Setup Page**, configure:
    - **Storage Type**: Select **"Open Mirroring"** (not "Microsoft Fabric")
-   - **Landing Zone**: Fabric landing zone path
+   - **Landing Zone**: Paste the URL copied from the mirrored database's Replication Status page
    - **Tenant ID, Client ID, Client Secret**: From your App Registration
    - All other settings (Max Payload Size, etc.) work the same
 
-3. **Add Tables and Fields** - Same as other options
+5. **Add Tables and Fields** - Same as other options
 
-4. **Export Schema** - Click "Schema export" action
+6. **Export Schema** - Click "Schema export" action
 
-5. **Run Export** - Click "Export" action or schedule with Job Queue
+7. **Run Export** - Click "Export" action or schedule with Job Queue
 
-6. **Fabric Handles the Rest** - No notebook execution needed!
+8. **Fabric Handles the Rest** - No notebook import, execution, or scheduling is needed
 
 ### Key Configuration Difference
 
@@ -139,16 +151,14 @@ Storage Type: Open Mirroring
 
 ### Complete Setup Instructions
 
-For detailed step-by-step instructions, follow the **[Microsoft Fabric Setup Guide](Microsoft-Fabric-Setup)** and simply:
-- Choose **"Open Mirroring"** as Storage Type instead of "Microsoft Fabric"
-- Skip the notebook execution steps - Fabric handles it automatically!
+For the shared authentication and installation instructions, use **Steps 1, 2, 5, and 6** of the [Microsoft Fabric Setup Guide](Microsoft-Fabric-Setup). Do not follow its Lakehouse or notebook steps. Create a Mirrored Database item and use the landing zone URL shown under Replication Status.
 
 ## Resources
 
 ### Official Documentation
 
-- [Microsoft Fabric Lakehouse](https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-overview)
-- [Microsoft Fabric CDC Capabilities](https://learn.microsoft.com/en-us/fabric/)
+- [Microsoft Fabric Open Mirroring](https://learn.microsoft.com/en-us/fabric/database/mirrored-database/open-mirroring)
+- [Microsoft Fabric Mirroring](https://learn.microsoft.com/en-us/fabric/database/mirrored-database/overview)
 - [bc2adls GitHub Repository](https://github.com/Bertverbeek4PS/bc2adls)
 
 ### Related Wiki Pages
@@ -196,7 +206,8 @@ For detailed step-by-step instructions, follow the **[Microsoft Fabric Setup Gui
 
 - [ ] Review [Microsoft Fabric Setup Guide](Microsoft-Fabric-Setup) prerequisites
 - [ ] Create Service Principal with Fabric API permissions
-- [ ] Create Fabric workspace and lakehouse
+- [ ] Create a Mirrored Database (Open Mirroring) item in the Fabric workspace
+- [ ] Copy the landing zone URL from Replication Status
 - [ ] Install bc2adls extension in Business Central
 - [ ] Configure BC setup with **Storage Type = "Open Mirroring"**
 - [ ] Add tables and select fields to export
@@ -208,15 +219,12 @@ For detailed step-by-step instructions, follow the **[Microsoft Fabric Setup Gui
 
 ### Detailed Setup Instructions
 
-👉 **Follow the [Microsoft Fabric Setup Guide](Microsoft-Fabric-Setup)** with these adjustments:
-
-1. Complete **Steps 1-6** exactly as described (Service Principal, Lakehouse, Extension)
-2. In **Step 7** (Business Central Settings):
-   - Set **Storage Type** to **"Open Mirroring"** (instead of "Microsoft Fabric")
-   - Configure Workspace, Lakehouse, and authentication
-3. **Skip Step 8** (Import Notebooks) - Not needed!
-4. **Skip Step 9** (Run Notebooks) - Fabric handles it automatically!
-5. Optionally **schedule exports** with Job Queue
+1. Complete **Steps 1, 2, 5, and 6** in the [Microsoft Fabric Setup Guide](Microsoft-Fabric-Setup).
+2. **Skip Step 3 (Create a Fabric Lakehouse)** and **Step 4 (Import Fabric Notebooks)**. These steps apply only to the Fabric Notebooks option.
+3. Create a **Mirrored Database (Open Mirroring)** item in the Fabric workspace.
+4. Open **Replication Status** for that item and copy its **landing zone URL**.
+5. In Business Central, set **Storage Type** to **"Open Mirroring"**, enter the landing zone URL, and configure authentication.
+6. Optionally **schedule bc2adls exports** with Job Queue. Fabric processes the exported changes automatically; no notebook schedule is required.
 
 ### Simplified Operations
 
@@ -227,7 +235,7 @@ For detailed step-by-step instructions, follow the **[Microsoft Fabric Setup Gui
 
 **With Open Mirroring mode:**
 1. Export from BC → Delta files created
-2. ✨ **Fabric automatically consolidates** → Tables ready
+2. **Fabric automatically consolidates** → Mirrored tables ready
 3. Connect Power BI → Consume data
 
 **Result:** One less operational step to manage!
@@ -244,7 +252,7 @@ Since this uses the bc2adls extension:
 
 ### For Fabric Platform Issues
 
-For Fabric Lakehouse and CDC processing:
+For Fabric Open Mirroring and CDC processing:
 - ✅ Contact **Microsoft Fabric support**
 - ✅ Check **Fabric Community forums**
 - ✅ Review **Fabric documentation**
@@ -252,9 +260,9 @@ For Fabric Lakehouse and CDC processing:
 
 ### Common Issues
 
-**Problem:** Data not appearing in lakehouse
+**Problem:** Data not appearing in the mirrored database
 - ✅ Verify export ran successfully in BC
-- ✅ Check delta files exist in lakehouse "deltas" folder
+- ✅ Verify the **Landing Zone** value matches the URL under the mirrored database's **Replication Status**
 - ✅ Confirm Fabric CDC is processing (check Fabric monitoring)
 - ✅ Review Service Principal permissions
 
@@ -301,7 +309,7 @@ Want automated CDC with field-level control?
 - ✅ **Same bc2adls extension capabilities** (field selection, deletion tracking, scheduling)
 - ✅ **Automatic CDC processing** by Microsoft Fabric (no notebook management)
 - ✅ **Reduced operational overhead** compared to manual notebook execution
-- ✅ **Same setup as Fabric Notebooks** - just choose different Storage Type
+- ✅ **Shared authentication and extension setup** with a Mirrored Database landing zone instead of a Lakehouse and notebooks
 
 **Perfect for:** Teams wanting automated data consolidation without managing notebook execution, while maintaining granular control over exported fields.
 
